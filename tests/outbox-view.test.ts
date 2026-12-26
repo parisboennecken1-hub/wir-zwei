@@ -17,7 +17,7 @@ const state: CoupleState = {
   invite: null,
   plan: [{ day, slot: 1, exercise_id: 'box-atmung' }],
   checks: [{ user_id: 'du', day, slot: 1, exercise_id: 'box-atmung', done: true, acted_at: '2026-12-26T08:00:00Z' }],
-  swaps: [], joint_days: [],
+  swaps: [], joint_days: [], songs: [], playlist: null,
 }
 
 describe('Ansicht mit offenen Aktionen', () => {

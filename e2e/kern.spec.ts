@@ -47,7 +47,7 @@ test('offline abhaken, App schließen, später abgleichen', async ({ browser }) 
 })
 
 test('Mitternacht: gestartete Übung zählt für den Starttag', async ({ browser }) => {
-  const a = await newPerson(browser, 'Ana')
+  const a = await newPerson(browser, 'Ana', { serviceWorkers: 'block' })
   // Die Uhr des Geräts läuft weiter, der Server bleibt bei heute. Deshalb nur die Oberfläche prüfen.
   const day = await a.page.evaluate(() =>
     new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date()))
@@ -56,11 +56,10 @@ test('Mitternacht: gestartete Übung zählt für den Starttag', async ({ browser
       .formatToParts(new Date()).find((p) => p.type === 'timeZoneName')!.value
     return (Number(berlin.slice(4, 6)) - 1) * 3600_000
   })))
-  await a.context.setOffline(true)
-  await a.page.clock.install({ time: before })
-  await a.page.reload().catch(() => {})
-  await a.context.setOffline(false)
+  // Erst den Server sperren: Seine Uhrzeit würde die verstellte Uhr sonst zu Recht korrigieren.
   await a.context.route('**/rest/v1/**', (r) => r.abort())
+  await a.page.goto('about:blank')
+  await a.page.clock.install({ time: before })
   await a.page.goto('/')
   await a.page.getByRole('listitem').first().getByRole('link').click()
   await a.page.getByRole('button', { name: 'Jetzt starten' }).click()

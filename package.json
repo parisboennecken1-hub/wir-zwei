@@ -17,7 +17,8 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "test:db": "vitest run tests/db --testTimeout 30000"
+    "test:db": "vitest run tests/db --testTimeout 30000",
+    "check": "npm run lint && npm run build && npm test && npm run test:db && npm run test:e2e"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

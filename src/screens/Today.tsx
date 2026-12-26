@@ -111,7 +111,7 @@ export function Today() {
                     <span className="block text-sm text-soft">
                       {slotNames[slot]}{exercise && `, ${exercise.minutes} Min.`}{swapped && ' (getauscht)'}
                     </span>
-                    <span className="mt-1.5 flex items-center gap-1.5">
+                    <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <MascotDot kind={me.mascot} done={mine} />
                       {partner && <MascotDot kind={partner.mascot} done={status === 'partner' || status === 'beide'} />}
                       <span className="ml-1 text-sm font-bold">{statusText(status, partner?.name ?? null)}</span>

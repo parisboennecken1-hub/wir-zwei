@@ -23,13 +23,14 @@ const bodies = {
 export function Mascot({ kind, mood = 'ruhig', className }: { kind: Kind; mood?: Mood; className?: string }) {
   const { body, fold, leaf, eyes } = bodies[kind]
   const line = { fill: 'none', stroke: '#43283f', strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+  const limb = { ...line, stroke: 'var(--limb)', strokeWidth: 5 }
   return (
     <svg viewBox="0 0 120 134" className={className} aria-hidden="true">
-      <path d="M47 116v11m26-11v11" {...line} strokeWidth="5" />
+      <path d="M47 116v11m26-11v11" {...limb} />
       {mood === 'jubel' ? (
-        <path d="M17 78C7 72 4 62 5 52m98 26c10-6 13-16 12-26" {...line} strokeWidth="5" />
+        <path d="M17 78C7 72 4 62 5 52m98 26c10-6 13-16 12-26" {...limb} />
       ) : (
-        <path d="M15 86c-6 4-8 9-7 15m97-15c6 4 8 9 7 15" {...line} strokeWidth="5" />
+        <path d="M15 86c-6 4-8 9-7 15m97-15c6 4 8 9 7 15" {...limb} />
       )}
       <path d={body} fill={`var(--${kind})`} />
       <path d={fold} fill="none" stroke={`var(--${kind}-tief)`} strokeWidth="4" strokeLinecap="round" />
@@ -60,7 +61,7 @@ export function Mascot({ kind, mood = 'ruhig', className }: { kind: Kind; mood?:
 export function MascotDot({ kind, done }: { kind: Kind; done: boolean }) {
   return (
     <span
-      className={`grid size-8 place-items-center overflow-hidden rounded-full border-2 ${done ? 'border-transparent bg-sunk' : 'border-dashed border-soft/60'}`}
+      className={`grid size-8 shrink-0 place-items-center overflow-hidden rounded-full border-2 ${done ? 'border-transparent bg-sunk' : 'border-dashed border-soft/60'}`}
     >
       <Mascot kind={kind} mood={done ? 'froh' : 'ruhig'} className={`size-6 ${done ? '' : 'opacity-35 grayscale'}`} />
     </span>

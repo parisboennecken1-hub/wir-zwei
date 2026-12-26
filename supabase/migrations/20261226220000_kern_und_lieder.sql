@@ -1,4 +1,4 @@
--- Etappe 1: Profile, Paare, Einladungen, Tagesplan, Haken.
+-- Etappe 1: Profile, Paare, Einladungen, Tagesplan, Haken. Dazu Lieblingslieder.
 -- Grundsatz: Gelesen wird mit Row Level Security, geschrieben nur über die Funktionen unten.
 
 create schema if not exists private;
@@ -108,6 +108,27 @@ create table public.swaps (
 );
 create index on public.swaps (couple_id, day);
 
+create table public.songs (
+  id uuid primary key default gen_random_uuid(),
+  couple_id uuid not null references public.couples (id) on delete cascade,
+  added_by uuid not null references public.profiles (id) on delete cascade,
+  title text not null check (char_length(title) between 1 and 200),
+  artist text not null check (char_length(artist) <= 200),
+  spotify_id text check (spotify_id ~ '^[A-Za-z0-9]{22}$'),
+  created_at timestamptz not null default now(),
+  -- Entfernte Lieder bleiben gemerkt, damit sie auch aus der Playlist verschwinden.
+  removed_at timestamptz,
+  unique (couple_id, spotify_id)
+);
+create index on public.songs (added_by);
+
+-- Die Playlist gehört dem Spotify-Konto einer Person. Zugangsdaten stehen hier nie.
+create table public.playlists (
+  couple_id uuid primary key references public.couples (id) on delete cascade,
+  created_by uuid not null unique references public.profiles (id) on delete cascade,
+  spotify_id text not null check (spotify_id ~ '^[A-Za-z0-9]{22}$')
+);
+
 -- ---------------------------------------------------------------- Hilfen
 
 create function private.my_couple() returns uuid
@@ -150,6 +171,18 @@ language sql security definer set search_path = '' as $$
   on conflict do nothing;
 $$;
 
+create function private.move_songs(u uuid, target uuid) returns void
+language sql security definer set search_path = '' as $$
+  -- Haben beide dasselbe Lied, bleibt eins. War es dort entfernt, ist es wieder da.
+  update public.songs t set removed_at = null from public.songs s
+    where t.couple_id = target and s.added_by = u and s.couple_id <> target
+      and s.spotify_id = t.spotify_id and s.removed_at is null;
+  delete from public.songs s using public.songs t
+    where t.couple_id = target and s.added_by = u and s.couple_id <> target
+      and s.spotify_id = t.spotify_id;
+  update public.songs set couple_id = target where added_by = u;
+$$;
+
 create function private.new_couple(u uuid) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare c uuid;
@@ -169,11 +202,13 @@ alter table public.exercises enable row level security;
 alter table public.daily_plan enable row level security;
 alter table public.checks enable row level security;
 alter table public.swaps enable row level security;
+alter table public.songs enable row level security;
+alter table public.playlists enable row level security;
 
 revoke all on public.profiles, public.couples, public.couple_members, public.invites,
-  public.exercises, public.daily_plan, public.checks, public.swaps from anon, authenticated;
+  public.exercises, public.daily_plan, public.checks, public.swaps, public.songs, public.playlists from anon, authenticated;
 grant select on public.profiles, public.couples, public.couple_members, public.invites,
-  public.exercises, public.daily_plan, public.checks, public.swaps to authenticated;
+  public.exercises, public.daily_plan, public.checks, public.swaps, public.songs, public.playlists to authenticated;
 
 create policy "eigenes Paar" on public.couples for select to authenticated
   using (id = (select private.my_couple()));
@@ -190,6 +225,10 @@ create policy "eigenes Paar" on public.daily_plan for select to authenticated
 create policy "eigenes Paar" on public.checks for select to authenticated
   using (couple_id = (select private.my_couple()));
 create policy "eigenes Paar" on public.swaps for select to authenticated
+  using (couple_id = (select private.my_couple()));
+create policy "eigenes Paar" on public.songs for select to authenticated
+  using (couple_id = (select private.my_couple()));
+create policy "eigenes Paar" on public.playlists for select to authenticated
   using (couple_id = (select private.my_couple()));
 
 -- ---------------------------------------------------------------- Live-Hinweise
@@ -216,6 +255,10 @@ end $$;
 create trigger notify after insert or update on public.checks
   for each row execute function private.notify_couple();
 create trigger notify after insert or update on public.swaps
+  for each row execute function private.notify_couple();
+create trigger notify after insert or update or delete on public.songs
+  for each row execute function private.notify_couple();
+create trigger notify after insert or update or delete on public.playlists
   for each row execute function private.notify_couple();
 create trigger notify after insert or delete on public.couple_members
   for each row execute function private.notify_couple();
@@ -267,6 +310,12 @@ begin
                 'slot', slot, 'exercise_id', exercise_id, 'acted_at', acted_at)
                 order by day, slot, user_id), '[]')
               from public.swaps where couple_id = c and day >= t - 1),
+    'songs', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'title', title,
+                'artist', artist, 'spotify_id', spotify_id, 'added_by', added_by,
+                'removed', removed_at is not null) order by created_at, id), '[]')
+              from public.songs where couple_id = c),
+    'playlist', (select jsonb_build_object('spotify_id', spotify_id, 'created_by', created_by)
+                 from public.playlists where couple_id = c),
     'joint_days', (select coalesce(jsonb_agg(day order by day), '[]') from (
                      select distinct day from (
                        select day, slot from public.checks
@@ -358,6 +407,12 @@ begin
   -- Eigene Haken aus der Zeit allein kommen mit.
   update public.checks set couple_id = i.couple_id where user_id = u;
   update public.swaps set couple_id = i.couple_id where user_id = u;
+  perform private.move_songs(u, i.couple_id);
+  if exists (select 1 from public.playlists where couple_id = i.couple_id) then
+    delete from public.playlists where created_by = u; -- eine gemeinsame genügt
+  else
+    update public.playlists set couple_id = i.couple_id where created_by = u;
+  end if;
   delete from public.couples where id = mine;
   insert into public.couple_members (couple_id, seat, user_id) values (i.couple_id, v_seat, u);
   update public.invites set used_at = now() where code = norm;
@@ -441,7 +496,7 @@ begin
   return jsonb_build_object('status', 'ok');
 end $$;
 
--- Wer geht, nimmt nur die eigenen Haken mit und startet wieder allein.
+-- Wer geht, nimmt nur die eigenen Haken und Lieder mit und startet wieder allein.
 create function public.leave_couple() returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare u uuid := auth.uid(); c uuid := private.require_couple(); fresh uuid; tz text;
@@ -457,7 +512,74 @@ begin
   update public.couples set timezone = tz where id = fresh;
   update public.checks set couple_id = fresh where user_id = u;
   update public.swaps set couple_id = fresh where user_id = u;
+  perform private.move_songs(u, fresh);
+  update public.playlists set couple_id = fresh where created_by = u;
   return jsonb_build_object('status', 'ok');
+end $$;
+
+create function public.add_song(p_title text, p_artist text, p_spotify_id text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare u uuid := auth.uid(); c uuid := private.require_couple();
+  t text := btrim(coalesce(p_title, '')); a text := btrim(coalesce(p_artist, ''));
+begin
+  if char_length(t) not between 1 and 200 or char_length(a) > 200
+     or p_spotify_id !~ '^[A-Za-z0-9]{22}$' then
+    return jsonb_build_object('status', 'invalid');
+  end if;
+  perform 1 from public.couples where id = c for update;
+  if (select count(*) from public.songs where couple_id = c and removed_at is null) >= 500 then
+    return jsonb_build_object('status', 'full');
+  end if;
+  if exists (select 1 from public.songs where couple_id = c and removed_at is null
+             and (spotify_id = p_spotify_id
+                  or (lower(title) = lower(t) and lower(artist) = lower(a)))) then
+    return jsonb_build_object('status', 'exists');
+  end if;
+  insert into public.songs (couple_id, added_by, title, artist, spotify_id)
+    values (c, u, t, a, p_spotify_id)
+    on conflict (couple_id, spotify_id) do update
+      set removed_at = null, added_by = u, created_at = now();
+  return jsonb_build_object('status', 'ok');
+end $$;
+
+create function public.remove_song(p_id uuid) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare c uuid := private.require_couple();
+begin
+  delete from public.songs where id = p_id and couple_id = c and spotify_id is null;
+  update public.songs set removed_at = now()
+    where id = p_id and couple_id = c and removed_at is null;
+  return jsonb_build_object('status', 'ok');
+end $$;
+
+-- Ordnet einem von Hand eingetragenen Lied das passende Stück bei Spotify zu.
+create function public.match_song(p_id uuid, p_title text, p_artist text, p_spotify_id text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare c uuid := private.require_couple(); result jsonb;
+begin
+  delete from public.songs where id = p_id and couple_id = c and spotify_id is null;
+  if not found then return jsonb_build_object('status', 'gone'); end if;
+  result := public.add_song(p_title, p_artist, p_spotify_id);
+  if result ->> 'status' not in ('ok', 'exists') then raise exception 'match_failed'; end if;
+  return result;
+end $$;
+
+-- Die erste gespeicherte Playlist gilt. p_replaces erlaubt nur den bewussten Austausch.
+create function public.save_playlist(p_spotify_id text, p_replaces text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare u uuid := auth.uid(); c uuid := private.require_couple(); cur text;
+begin
+  if p_spotify_id is null or p_spotify_id !~ '^[A-Za-z0-9]{22}$' then
+    return jsonb_build_object('status', 'invalid');
+  end if;
+  perform 1 from public.couples where id = c for update;
+  select spotify_id into cur from public.playlists where couple_id = c;
+  if cur is not null and cur is distinct from p_replaces then
+    return jsonb_build_object('status', 'exists', 'spotify_id', cur);
+  end if;
+  delete from public.playlists where couple_id = c;
+  insert into public.playlists (couple_id, created_by, spotify_id) values (c, u, p_spotify_id);
+  return jsonb_build_object('status', 'ok', 'spotify_id', p_spotify_id);
 end $$;
 
 create function public.delete_account() returns jsonb
@@ -480,6 +602,8 @@ language sql stable security definer set search_path = '' as $$
     'paar', (select to_jsonb(k) from public.couples k where id = private.my_couple()),
     'haken', (select coalesce(jsonb_agg(to_jsonb(h) order by day, slot), '[]')
               from public.checks h where couple_id = private.my_couple()),
+    'lieder', (select coalesce(jsonb_agg(to_jsonb(l) order by created_at), '[]')
+               from public.songs l where couple_id = private.my_couple() and removed_at is null),
     'getauscht', (select coalesce(jsonb_agg(to_jsonb(s) order by day, slot), '[]')
                   from public.swaps s where user_id = auth.uid()));
 $$;
@@ -493,9 +617,13 @@ revoke execute on function public.get_state(), public.save_profile(text, text),
   public.create_invite(), public.redeem_invite(text),
   public.set_check(date, smallint, boolean, timestamptz, timestamptz),
   public.set_swap(date, smallint, text, timestamptz), public.set_timezone(text, integer),
+  public.add_song(text, text, text), public.remove_song(uuid),
+  public.match_song(uuid, text, text, text), public.save_playlist(text, text),
   public.leave_couple(), public.delete_account(), public.export_data() from public, anon;
 grant execute on function public.get_state(), public.save_profile(text, text),
   public.create_invite(), public.redeem_invite(text),
   public.set_check(date, smallint, boolean, timestamptz, timestamptz),
   public.set_swap(date, smallint, text, timestamptz), public.set_timezone(text, integer),
+  public.add_song(text, text, text), public.remove_song(uuid),
+  public.match_song(uuid, text, text, text), public.save_playlist(text, text),
   public.leave_couple(), public.delete_account(), public.export_data() to authenticated;

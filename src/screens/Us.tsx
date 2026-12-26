@@ -1,15 +1,31 @@
 import { useState, type FormEvent } from 'react'
+import { NavLink } from 'react-router'
 import { useCouple, useToday } from '../lib/context'
-import { addDays, formatDay } from '../lib/days'
+import { addDays, formatDay, mondayOf } from '../lib/days'
 import { streakOn } from '../lib/streak'
 import { rpc } from '../lib/supabase'
 import { Mascot } from '../ui/Mascot'
 import { Problem } from './Login'
 
+/** Reiter innerhalb von "Wir", damit unten höchstens fünf Bereiche stehen. */
+export function UsTabs() {
+  return (
+    <nav aria-label="Wir" className="mb-5 flex gap-1 rounded-full bg-sunk p-1">
+      {[['/wir', 'Zu zweit'], ['/wir/lieder', 'Lieder']].map(([to, label]) => (
+        <NavLink key={to} to={to} end className={({ isActive }) =>
+          `flex min-h-11 flex-1 items-center justify-center rounded-full font-extrabold ${isActive ? 'bg-card' : 'text-soft'}`}>
+          {label}
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
+
 export function Us() {
   const { partner, me } = useCouple()
   return (
     <>
+      <UsTabs />
       <h1 className="text-3xl">{partner ? `${me.name} und ${partner.name}` : 'Werdet ein Team'}</h1>
       {partner ? <Together /> : <Pairing />}
     </>
@@ -21,7 +37,7 @@ function Together() {
   const today = useToday()
   const streak = streakOn(today, state.joint_days)
   const joint = new Set(state.joint_days)
-  const days = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13))
+  const days = Array.from({ length: 14 }, (_, i) => addDays(mondayOf(today), i - 7))
   return (
     <>
       <div className="mt-4 flex items-end justify-center">
@@ -37,10 +53,10 @@ function Together() {
           {days.map((day) => {
             const done = joint.has(day)
             const rest = streak.restDays.includes(day)
-            const label = done ? 'zusammen geschafft' : rest ? 'Schontag' : day === today ? 'noch offen' : 'Pause'
+            const label = done ? 'zusammen geschafft' : rest ? 'Schontag' : day === today ? 'noch offen' : day > today ? 'kommt noch' : 'Pause'
             return (
               <li key={day} className="text-center text-xs font-bold text-soft">
-                <span className={`mx-auto mb-1 grid aspect-square max-w-10 place-items-center rounded-full ${done ? 'bg-accent text-on-accent' : rest ? 'border-2 border-dashed border-accent' : 'bg-sunk'} ${day === today ? 'outline-2 outline-offset-2 outline-soft' : ''}`}>
+                <span className={`mx-auto mb-1 grid aspect-square max-w-10 place-items-center rounded-full ${done ? 'bg-accent text-on-accent' : rest ? 'border-2 border-dashed border-accent' : day > today ? 'opacity-60' : 'bg-sunk'} ${day === today ? 'outline-2 outline-offset-2 outline-soft' : ''}`}>
                   <span aria-hidden="true">{formatDay(day, { day: 'numeric' }).replace('.', '')}</span>
                 </span>
                 <span aria-hidden="true">{formatDay(day, { weekday: 'short' }).slice(0, 2)}</span>

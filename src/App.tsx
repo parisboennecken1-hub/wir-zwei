@@ -9,6 +9,7 @@ import { Login } from './screens/Login'
 import { ProfileForm } from './screens/ProfileForm'
 import { Settings } from './screens/Settings'
 import { Today } from './screens/Today'
+import { Songs } from './screens/Songs'
 import { Us } from './screens/Us'
 import { HeartIcon, SunIcon } from './ui/icons'
 import { Mascot } from './ui/Mascot'
@@ -103,6 +104,9 @@ function Shell() {
           <Route path="/" element={<Today />} />
           <Route path="/uebung/:day/:slot" element={<ExerciseScreen />} />
           <Route path="/wir" element={<Us />} />
+          <Route path="/wir/lieder" element={<Songs />} />
+          {/* Hierhin schickt Spotify nach dem Verbinden zurück. */}
+          <Route path="/spotify" element={<Songs />} />
           <Route path="/einstellungen" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -110,7 +114,7 @@ function Shell() {
       <nav aria-label="Bereiche" className="fixed inset-x-0 bottom-0 z-10 px-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto flex max-w-xs gap-1 rounded-full bg-ink p-1.5">
           {areas.map((a) => (
-            <NavLink key={a.to} to={a.to} end
+            <NavLink key={a.to} to={a.to} end={a.to === '/'}
               className={({ isActive }) =>
                 `flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full font-extrabold ${isActive ? 'bg-card text-ink' : 'text-page'}`}>
               {a.icon}{a.label}

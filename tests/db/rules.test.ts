@@ -182,8 +182,60 @@ describe.concurrent('Einstellungen und Löschen', () => {
   })
 })
 
+const track = (n: number) => String(n).padStart(22, '0')
+describe.concurrent('Lieder', () => {
+  const add = (p: Awaited<ReturnType<typeof person>>, p_title: string, p_spotify_id: string | null = null) =>
+    call(p.client, 'add_song', { p_title, p_artist: 'Band', p_spotify_id })
+  const titles = async (p: Awaited<ReturnType<typeof person>>) =>
+    (await call(p.client, 'get_state')).songs.filter((s: { removed: boolean }) => !s.removed)
+      .map((s: { title: string }) => s.title).sort()
+
+  it('jedes Lied nur einmal, auch wenn beide es gleichzeitig hinzufügen', async () => {
+    const { a, b } = await couple()
+    const results = await Promise.all([add(a, 'Đurđevdan', track(1)), add(b, 'Đurđevdan', track(1))])
+    expect(results.map((r) => r.status).sort()).toEqual(['exists', 'ok'])
+    expect((await add(a, ' ', null)).status).toBe('invalid')
+    expect((await add(a, 'X', 'kaputt')).status).toBe('invalid')
+  })
+  it('Entfernen merkt sich das Lied, Hinzufügen holt es zurück', async () => {
+    const a = await person('A')
+    await add(a, 'Eins', track(1))
+    const id = (await call(a.client, 'get_state')).songs[0].id
+    await call(a.client, 'remove_song', { p_id: id })
+    expect((await call(a.client, 'get_state')).songs).toMatchObject([{ spotify_id: track(1), removed: true }])
+    expect((await add(a, 'Eins', track(1))).status).toBe('ok')
+    expect(await titles(a)).toEqual(['Eins'])
+  })
+  it('ordnet ein von Hand eingetragenes Lied zu', async () => {
+    const a = await person('A')
+    await add(a, 'eins')
+    const id = (await call(a.client, 'get_state')).songs[0].id
+    await call(a.client, 'match_song', { p_id: id, p_title: 'Eins', p_artist: 'Band', p_spotify_id: track(1) })
+    expect((await call(a.client, 'get_state')).songs).toMatchObject([{ title: 'Eins', spotify_id: track(1) }])
+  })
+  it('nur eine Playlist, auch bei gleichzeitigem Erstellen', async () => {
+    const { a, b } = await couple()
+    const save = (p: typeof a, n: number, p_replaces: string | null = null) =>
+      call(p.client, 'save_playlist', { p_spotify_id: track(n), p_replaces })
+    const r = await Promise.all([save(a, 1), save(b, 2)])
+    expect(r.map((x) => x.status).sort()).toEqual(['exists', 'ok'])
+    expect(r[0].spotify_id).toBe(r[1].spotify_id)
+    expect((await save(a, 3, r[0].spotify_id)).status).toBe('ok')
+  })
+  it('Koppeln legt Lieder zusammen, Trennen nimmt nur eigene mit', async () => {
+    const [a, b] = await Promise.all([person('A'), person('B')])
+    await Promise.all([add(a, 'Beide', track(1)), add(b, 'Beide', track(1)), add(a, 'Von A', track(2)), add(b, 'Von B', track(3))])
+    const { code } = await call(a.client, 'create_invite')
+    expect((await call(b.client, 'redeem_invite', { p_code: code })).status).toBe('ok')
+    expect(await titles(a)).toEqual(['Beide', 'Von A', 'Von B'])
+    await call(b.client, 'leave_couple')
+    expect(await titles(a)).toEqual(['Beide', 'Von A'])
+    expect(await titles(b)).toEqual(['Von B'])
+  })
+})
+
 describe('Fremde', () => {
-  const tables = ['profiles', 'couples', 'couple_members', 'invites', 'daily_plan', 'checks', 'swaps']
+  const tables = ['profiles', 'couples', 'couple_members', 'invites', 'daily_plan', 'checks', 'swaps', 'songs', 'playlists']
   it('jede öffentliche Tabelle hat Row Level Security', () => {
     expect(sql(`select string_agg(relname, ',') from pg_class where relnamespace='public'::regnamespace and relkind='r' and not relrowsecurity`)).toBe('')
     const inDb = sql(`select string_agg(relname, ',' order by relname) from pg_class where relnamespace='public'::regnamespace and relkind='r'`)
@@ -194,7 +246,11 @@ describe('Fremde', () => {
     const stranger = await person('Fremd')
     await call(a.client, 'set_check', tick())
     await call(a.client, 'set_swap', { p_day: today(), p_slot: 2, p_exercise: 'nacken-schultern', p_acted_at: now() })
-    const { couple: c } = await call(a.client, 'get_state')
+    await call(a.client, 'add_song', { p_title: 'Lied', p_artist: 'Band', p_spotify_id: track(1) })
+    await call(a.client, 'save_playlist', { p_spotify_id: track(9), p_replaces: null })
+    const { couple: c, songs } = await call(a.client, 'get_state')
+    await call(stranger.client, 'remove_song', { p_id: songs[0].id })
+    expect((await call(a.client, 'get_state')).songs[0].removed).toBe(false)
     for (const table of tables) {
       const own = await a.client.from(table).select()
       expect(own.data?.length, table).toBeGreaterThan(0)

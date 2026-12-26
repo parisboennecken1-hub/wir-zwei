@@ -32,6 +32,17 @@ export type CoupleState = {
   checks: Check[]
   swaps: Swap[]
   joint_days: Day[]
+  songs: Song[]
+  playlist: { spotify_id: string; created_by: string } | null
+}
+
+export type Song = {
+  id: string
+  title: string
+  artist: string
+  spotify_id: string | null
+  added_by: string
+  removed: boolean
 }
 
 /** Aktionen, die auch ohne Netz gehen und später gesendet werden. */

@@ -8,8 +8,8 @@ import { streakOn } from '../lib/streak'
 import type { Slot } from '../lib/types'
 import { exerciseFor, plannedExercise, slotStatus, type SlotStatus } from '../lib/view'
 import { Hearts } from '../ui/Hearts'
-import { CheckIcon, SlidersIcon, SlotIcon } from '../ui/icons'
-import { Mascot, MascotDot } from '../ui/Mascot'
+import { PawIcon, SlidersIcon, SlotIcon } from '../ui/icons'
+import { Cat, CatDot, PetCat } from '../ui/Cat'
 
 const slots = [1, 2, 3] as const
 
@@ -64,18 +64,15 @@ export function Today() {
         <Link to="/einstellungen" aria-label="Einstellungen" className="grid size-12 shrink-0 place-items-center rounded-full bg-card"><SlidersIcon /></Link>
       </header>
 
-      <section aria-label="Euer Stand" className="relative mt-5 overflow-hidden rounded-[2.25rem] bg-card">
-        <svg viewBox="0 0 360 110" className="absolute inset-x-0 bottom-0 w-full" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 58c70-44 150-38 210-10s110 18 150-4v66H0Z" fill="var(--hill-back)" />
-          <path d="M0 84c90-34 250-38 360-6v32H0Z" fill="var(--hill)" />
-        </svg>
-        <div className="relative flex h-48 items-end justify-center pb-5">
-          <Mascot kind={me.mascot} mood={mood(mineDone)} className={`w-26 ${party ? 'huepfen' : 'wippen'}`} />
+      <section aria-label="Euer Stand" className="stage relative mt-5">
+        <div className="relative flex h-60 items-end justify-center pb-4">
+          <PetCat name={me.name} fur={me.mascot} outfit={me.outfit} mood={mood(mineDone)} className={`w-34 ${party ? 'huepfen' : 'wippen'}`} />
           {partner && (
-            <Mascot kind={partner.mascot} mood={mood(partnerDone)}
-              className={`w-26 ${party ? '-ml-3 huepfen' : `wippen ${together ? '-ml-2' : 'ml-6'}`}`} />
+            <PetCat name={partner.name} fur={partner.mascot} outfit={partner.outfit} mood={mood(partnerDone)}
+              className={`w-34 ${party ? '-ml-3 huepfen' : `wippen ${together ? '-ml-2' : 'ml-1'}`}`} />
           )}
         </div>
+        <Yarn />
         {party && <Hearts />}
         <p role="status" className="absolute inset-x-0 top-4 px-5 text-center text-lg font-extrabold">
           {!partner ? 'Hier ist noch ein Platz frei'
@@ -112,8 +109,8 @@ export function Today() {
                       {slotNames[slot]}{exercise && `, ${exercise.minutes} Min.`}{swapped && ' (getauscht)'}
                     </span>
                     <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                      <MascotDot kind={me.mascot} done={mine} />
-                      {partner && <MascotDot kind={partner.mascot} done={status === 'partner' || status === 'beide'} />}
+                      <CatDot fur={me.mascot} done={mine} />
+                      {partner && <CatDot fur={partner.mascot} done={status === 'partner' || status === 'beide'} />}
                       <span className="ml-1 text-sm font-bold">{statusText(status, partner?.name ?? null)}</span>
                     </span>
                   </span>
@@ -122,7 +119,7 @@ export function Today() {
                   aria-label={`${exercise?.title ?? slotNames[slot]} ${mine ? 'zurücknehmen' : 'abhaken'}`}
                   onClick={() => toggle(slot, status)}
                   className={`grid size-14 shrink-0 place-items-center rounded-full border-3 transition-transform active:scale-90 ${mine ? 'border-accent bg-accent text-on-accent' : 'border-soft/50 text-transparent'}`}>
-                  <CheckIcon />
+                  <PawIcon />
                 </button>
               </li>
             )
@@ -134,7 +131,7 @@ export function Today() {
 
       {!partner && (
         <Link to="/wir" className="card mt-3 flex items-center gap-4">
-          <Mascot kind={me.mascot === 'birne' ? 'pfirsich' : 'birne'} className="w-14 shrink-0" />
+          <Cat fur={me.mascot === 'grau' ? 'rot' : 'grau'} className="w-18 shrink-0" />
           <span>
             <span className="block font-extrabold">Zu zweit ist es schöner</span>
             <span className="block text-soft">Lade deinen Lieblingsmenschen ein. Bis dahin kannst du schon allein üben.</span>
@@ -163,4 +160,15 @@ function useCelebration(id: string, statuses: SlotStatus[]) {
     return () => clearTimeout(timer)
   }, [party])
   return party
+}
+
+/** Wollknäuel im Gras, reine Dekoration. */
+function Yarn() {
+  return (
+    <svg viewBox="0 0 62 40" className="absolute right-5 bottom-3 w-14" aria-hidden="true" fill="none" stroke="#43283f" strokeWidth="2.6" strokeLinecap="round">
+      <path d="M2 34c8 5 14-5 22 0" stroke="var(--accent)" strokeWidth="3" />
+      <circle cx="42" cy="21" r="16" fill="#f29aa9" />
+      <path d="M30 14c9-4 18 0 23 9M28 22c9-4 17 0 21 9M38 6c8 1 15 6 18 12" />
+    </svg>
+  )
 }

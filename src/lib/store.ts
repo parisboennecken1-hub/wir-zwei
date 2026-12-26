@@ -13,7 +13,7 @@ type Snapshot = {
   notice: string | null
 }
 type Listener = () => void
-const cacheKey = (userId: string) => `wir-zwei:stand:${userId}`
+const cacheKey = (userId: string) => `wir-zwei:stand2:${userId}`
 
 /** Hält den Stand eines angemeldeten Kontos: Zwischenspeicher, Warteschlange, Live-Hinweise. */
 export class CoupleStore {

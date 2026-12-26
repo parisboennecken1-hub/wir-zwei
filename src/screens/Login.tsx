@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
-import { Mascot } from '../ui/Mascot'
+import { PetCat } from '../ui/Cat'
 
 const KEY = 'wir-zwei:anmeldung'
 /** Beim Wechsel zur Mail-App beendet das Handy die App oft. Danach geht es beim Code weiter. */
@@ -79,8 +79,8 @@ export function Login() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6 py-10">
       <div className="mb-6 flex justify-center">
-        <Mascot kind="birne" mood="froh" className="w-24" />
-        <Mascot kind="pfirsich" mood="froh" className="-ml-2 w-24" />
+        <PetCat name="Graue Katze" fur="grau" mood="froh" className="w-32" outfit={{ hals: { teil: 'glocke', farbe: 'himmel' } }} />
+        <PetCat name="Rote Katze" fur="rot" mood="froh" className="-ml-3 w-32" outfit={{ kopf: { teil: 'schleife', farbe: 'himbeere' } }} />
       </div>
       <h1 className="text-center text-4xl">Wir Zwei</h1>
       {saved ? (

@@ -2,7 +2,7 @@
 
 Private App für zwei: jeden Tag drei kleine Übungen, geschafft ist, was ihr **beide** geschafft habt.
 
-**Stand:** Etappe 1 (Anmelden, Koppeln, Heute, Serie) und der Reiter „Lieder“ mit Spotify-Playlist.
+**Stand:** Etappe 1 (Anmelden, Koppeln, Heute, Serie), „Lieder“ mit Spotify-Playlist und „Outfits“ für eure Katzen.
 Was noch kommt, steht in [docs/PLAN.md](docs/PLAN.md).
 
 ---
@@ -16,9 +16,10 @@ nur für die Spotify-Verbindung braucht eine Person Spotify Premium.
 
 1. Auf [supabase.com](https://supabase.com) ein Konto und ein **New project** anlegen, Region **Frankfurt**.
    Das Datenbank-Passwort sicher aufbewahren, die App braucht es nicht.
-2. Links **SQL Editor** öffnen, den ganzen Inhalt von
-   [`supabase/migrations/20261226220000_kern_und_lieder.sql`](supabase/migrations/20261226220000_kern_und_lieder.sql)
-   einfügen und **Run** drücken. Genau einmal ausführen.
+2. Links **SQL Editor** öffnen und diese Dateien **nacheinander** ausführen: ganzen Inhalt einfügen, **Run** drücken,
+   dann die nächste. Jede genau einmal.
+   1. [`20261226220000_kern_und_lieder.sql`](supabase/migrations/20261226220000_kern_und_lieder.sql)
+   2. [`20261226230000_katzen_und_outfits.sql`](supabase/migrations/20261226230000_katzen_und_outfits.sql)
 3. Unter **Project Settings → API Keys** den **Publishable key** kopieren und unter **Data API** die **Project URL**.
    Den **Secret key** nie weitergeben und nirgends eintragen.
 

@@ -6,13 +6,14 @@ import { CoupleStore } from './lib/store'
 import { configured, supabase } from './lib/supabase'
 import { ExerciseScreen } from './screens/ExerciseScreen'
 import { Login } from './screens/Login'
+import { Outfits } from './screens/Outfits'
 import { ProfileForm } from './screens/ProfileForm'
 import { Settings } from './screens/Settings'
 import { Today } from './screens/Today'
 import { Songs } from './screens/Songs'
 import { Us } from './screens/Us'
 import { HeartIcon, SunIcon } from './ui/icons'
-import { Mascot } from './ui/Mascot'
+import { Cat } from './ui/Cat'
 
 export function App() {
   const [userId, setUserId] = useState<string | null | undefined>(undefined)
@@ -75,7 +76,7 @@ function Shell() {
     return (
       <main className="mx-auto max-w-md px-5 py-[max(2.5rem,env(safe-area-inset-top))]">
         <h1 className="text-3xl">Schön, dass du da bist</h1>
-        <p className="mt-2 mb-7 text-soft">Wie heißt du, und wer möchtest du sein?</p>
+        <p className="mt-2 mb-7 text-soft">Wie heißt du, und welche Katze möchtest du sein?</p>
         <ProfileForm submit="Los geht’s" />
       </main>
     )
@@ -105,6 +106,7 @@ function Shell() {
           <Route path="/uebung/:day/:slot" element={<ExerciseScreen />} />
           <Route path="/wir" element={<Us />} />
           <Route path="/wir/lieder" element={<Songs />} />
+          <Route path="/wir/outfits" element={<Outfits />} />
           {/* Hierhin schickt Spotify nach dem Verbinden zurück. */}
           <Route path="/spotify" element={<Songs />} />
           <Route path="/einstellungen" element={<Settings />} />
@@ -143,7 +145,7 @@ function UpdateHint() {
 function Loading() {
   return (
     <div role="status" className="grid min-h-dvh place-content-center justify-items-center gap-3 text-soft">
-      <Mascot kind="pfirsich" className="wippen w-20" />
+      <Cat fur="rot" className="wippen w-24" />
       <p className="font-bold">Einen Moment …</p>
     </div>
   )
@@ -152,7 +154,7 @@ function Loading() {
 function Message({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
     <main className="mx-auto grid min-h-dvh max-w-sm content-center gap-4 px-6 text-center">
-      <Mascot kind="birne" className="mx-auto w-24" />
+      <Cat fur="grau" className="mx-auto w-28" />
       <h1 className="text-2xl">{title}</h1>
       <p className="text-soft">{children}</p>
       {action}

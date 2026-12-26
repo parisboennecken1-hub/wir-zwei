@@ -11,13 +11,13 @@ const state: CoupleState = {
   status: 'ok', server_now: '2026-12-26T12:00:00Z', user_id: 'ich',
   couple: { id: 'p', timezone: 'Europe/Berlin', version: 1 },
   members: [
-    { user_id: 'ich', name: 'A', mascot: 'birne' },
-    { user_id: 'du', name: 'B', mascot: 'pfirsich' },
+    { user_id: 'ich', name: 'A', mascot: 'grau', outfit: {} },
+    { user_id: 'du', name: 'B', mascot: 'rot', outfit: {} },
   ],
   invite: null,
   plan: [{ day, slot: 1, exercise_id: 'box-atmung' }],
   checks: [{ user_id: 'du', day, slot: 1, exercise_id: 'box-atmung', done: true, acted_at: '2026-12-26T08:00:00Z' }],
-  swaps: [], joint_days: [], songs: [], playlist: null,
+  swaps: [], joint_days: [], songs: [], styles: [], playlist: null,
 }
 
 describe('Ansicht mit offenen Aktionen', () => {

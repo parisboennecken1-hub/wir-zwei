@@ -5,7 +5,7 @@ import { playlistUrl, Spotify, SpotifyError, spotifyConfigured, trackUrl, type S
 import { rpc } from '../lib/supabase'
 import type { Song } from '../lib/types'
 import { ConfirmDialog } from '../ui/Dialog'
-import { MascotDot } from '../ui/Mascot'
+import { CatDot } from '../ui/Cat'
 import { Problem } from './Login'
 import { UsTabs } from './Us'
 
@@ -182,7 +182,7 @@ export function Songs() {
             const by = song.added_by === me.user_id ? me : partner
             return (
               <li key={song.id} className="flex items-center gap-3 py-3">
-                {by && <span title={`Von ${by.name}`}><MascotDot kind={by.mascot} done /><span className="sr-only">Von {by.name}: </span></span>}
+                {by && <span title={`Von ${by.name}`}><CatDot fur={by.mascot} done /><span className="sr-only">Von {by.name}: </span></span>}
                 <div className="min-w-0 flex-1">
                   {song.spotify_id ? (
                     <a href={trackUrl(song.spotify_id)} target="_blank" rel="noreferrer" aria-label={`${song.title} auf Spotify öffnen`} className="block">

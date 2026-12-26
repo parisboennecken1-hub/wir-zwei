@@ -9,6 +9,8 @@ Ein Bereich erscheint erst, wenn er etwas enthält. „Heute“ zeigt die Übung
   Offline-Haken, Paar-Zeitzone, Export, Trennen, Konto löschen
 - **Lieder** (Zusatzwunsch): Reiter in „Wir“, Spotify-Suche, gemeinsame private Playlist
 
+- **Katzen und Outfits** (Zusatzwunsch): 8 Felle, 26 Kleidungsstücke in 8 Farben, fertige und eigene Styles, Partnerlook
+
 ## Etappe 2: Übungen
 - Bibliothek mit Filter nach Art, Dauer, Schwierigkeit, dazu Favoriten
 - Atmen: Wim-Hof-Stil, Box, 4-7-8, kohärent, Seufzer, Wechselatmung
@@ -54,7 +56,7 @@ Ein Bereich erscheint erst, wenn er etwas enthält. „Heute“ zeigt die Übung
 - Mindestens 150 Fragen (leicht, persönlich, tief), jede überspringbar; Wiederholung erst, wenn alle dran waren
 - Quiz im Team oder gegeneinander, auch zeitversetzt, mit eigenen Fragen
 - Rennspiel: Ein-Daumen-Steuerung, ca. 60 Sekunden, mindestens 3 Strecken, gegen den aufgezeichneten Geist
-- Zusammen malen. Outfits und Strecken durch gemeinsame Übungen, nie kaufbar, nie wieder weg
+- Zusammen malen. **Zusätzliche** Outfits (die vorhandenen bleiben frei) und Strecken durch gemeinsame Übungen, nie kaufbar, nie wieder weg
 - Rennen und Himmelskarte erst beim Öffnen laden, auf alten Handys Effekte verringern
 
 ## Regeln im Code

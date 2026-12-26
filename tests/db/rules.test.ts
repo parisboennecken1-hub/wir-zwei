@@ -176,9 +176,9 @@ describe.concurrent('Einstellungen und Löschen', () => {
   it('ein doppelt gesendetes Profil legt nur ein Paar an', async () => {
     const a = await person()
     expect((await call(a.client, 'get_state')).status).toBe('needs_profile')
-    await Promise.all([1, 2, 3].map(() => call(a.client, 'save_profile', { p_name: ' Ћирило ', p_mascot: 'birne' })))
-    expect((await call(a.client, 'get_state')).members).toEqual([{ user_id: a.id, name: 'Ћирило', mascot: 'birne' }])
-    expect((await call(a.client, 'save_profile', { p_name: '  ', p_mascot: 'birne' })).status).toBe('invalid')
+    await Promise.all([1, 2, 3].map(() => call(a.client, 'save_profile', { p_name: ' Ћирило ', p_mascot: 'grau' })))
+    expect((await call(a.client, 'get_state')).members).toEqual([{ user_id: a.id, name: 'Ћирило', mascot: 'grau', outfit: {} }])
+    expect((await call(a.client, 'save_profile', { p_name: '  ', p_mascot: 'grau' })).status).toBe('invalid')
   })
 })
 
@@ -234,12 +234,40 @@ describe.concurrent('Lieder', () => {
   })
 })
 
+describe.concurrent('Outfits', () => {
+  const krone = { kopf: { teil: 'krone', farbe: 'sonne' } }
+  it('der andere sieht mein Outfit, aber nicht meine gespeicherten Styles', async () => {
+    const { a, b } = await couple()
+    expect((await call(a.client, 'set_outfit', { p_outfit: krone })).status).toBe('ok')
+    expect((await call(a.client, 'save_style', { p_name: 'Fest', p_outfit: krone })).status).toBe('ok')
+    const state = await call(b.client, 'get_state')
+    expect(state.members.find((m: { user_id: string }) => m.user_id === a.id).outfit).toEqual(krone)
+    expect(state.styles).toEqual([])
+    expect((await b.client.from('styles').select()).data).toEqual([])
+    const [style] = (await call(a.client, 'get_state')).styles
+    await call(b.client, 'delete_style', { p_id: style.id })
+    expect((await call(a.client, 'get_state')).styles).toHaveLength(1)
+    await call(a.client, 'delete_style', { p_id: style.id })
+    expect((await call(a.client, 'get_state')).styles).toEqual([])
+  })
+  it('lehnt kaputte Outfits ab', async () => {
+    const a = await person('A')
+    for (const p_outfit of [null, [], 'x', { bein: krone.kopf }, { kopf: 'krone' }, { kopf: { teil: 'krone' } }, { kopf: { ...krone.kopf, extra: 1 } }, { kopf: { teil: '<script>', farbe: 'rot' } }])
+      expect((await call(a.client, 'set_outfit', { p_outfit })).status, JSON.stringify(p_outfit)).toBe('invalid')
+  })
+  it('jede Katze gibt es im Paar nur einmal, auch gleichzeitig gewählt', async () => {
+    const { a, b } = await couple()
+    const r = await Promise.all([a, b].map((p) => call(p.client, 'save_profile', { p_name: 'X', p_mascot: 'siam' })))
+    expect(r.map((x) => x.status).sort()).toEqual(['ok', 'taken'])
+  })
+})
+
 describe('Fremde', () => {
   const tables = ['profiles', 'couples', 'couple_members', 'invites', 'daily_plan', 'checks', 'swaps', 'songs', 'playlists']
   it('jede öffentliche Tabelle hat Row Level Security', () => {
     expect(sql(`select string_agg(relname, ',') from pg_class where relnamespace='public'::regnamespace and relkind='r' and not relrowsecurity`)).toBe('')
     const inDb = sql(`select string_agg(relname, ',' order by relname) from pg_class where relnamespace='public'::regnamespace and relkind='r'`)
-    expect(inDb.split(',')).toEqual([...tables, 'exercises'].sort())
+    expect(inDb.split(',')).toEqual([...tables, 'exercises', 'styles'].sort())
   })
   it('ein drittes Konto sieht nichts und kann nichts ändern', async () => {
     const { a } = await couple()

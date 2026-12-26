@@ -8,13 +8,11 @@
   --line: #ecd0c9;
   --ink: #43283f;
   --soft: #74566d;
-  --limb: #43283f;
+  --rim: #ffffff;
   --accent: #b03a62;
   --on-accent: #ffffff;
-  --birne: #b7cd76;
-  --birne-tief: #8aa548;
+  --blatt: #8aa548;
   --pfirsich: #f7a981;
-  --pfirsich-tief: #e07f59;
   --hill: #cfdca3;
   --hill-back: #e3e4bd;
   --warn: #8f2f1d;
@@ -28,7 +26,7 @@
     --line: #4b3755;
     --ink: #f9eaf0;
     --soft: #cbb1c6;
-    --limb: #a98aa6;
+    --rim: #f9eaf0;
     --accent: #f6a0ba;
     --on-accent: #3a1427;
     --hill: #55633d;
@@ -103,10 +101,17 @@
     @apply min-h-13 w-full rounded-2xl border-2 border-line bg-card px-4 py-3 text-ink placeholder:text-soft;
   }
   .card {
-    @apply rounded-[1.75rem] bg-card p-5;
+    @apply rounded-[1.75rem] border-2 border-line bg-card p-5;
   }
 }
 
+@keyframes schwanz {
+  50% { transform: rotate(-9deg); }
+}
+@keyframes blinzeln {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
 @keyframes wippen {
   50% { transform: translateY(-3px) rotate(1.5deg); }
 }
@@ -119,6 +124,22 @@
   20% { opacity: 1; }
   to { transform: translate(var(--dx), -11rem) scale(1) rotate(var(--turn)); opacity: 0; }
 }
+.stage {
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 2.25rem;
+  background:
+    radial-gradient(130% 62% at 40% 118%, var(--hill) 99%, transparent),
+    radial-gradient(110% 70% at 85% 112%, var(--hill-back) 99%, transparent),
+    var(--card);
+}
+/* Heller Aufkleber-Rand: dieselbe Zeichnung noch einmal, dicker und einfarbig darunter. */
+.cat-rim * { stroke: var(--rim); stroke-width: 12px; opacity: 1; }
+.cat-rim [data-inner] { stroke-width: 24px; }
+.cat-rim :not([fill='none']) { fill: var(--rim); }
+.cat-tail { animation: schwanz 2.8s ease-in-out infinite; transform-origin: 98px 147px; }
+.cat-eyes { animation: blinzeln 4.6s infinite; transform-origin: 70px 64px; }
+.huepfer { animation: huepfen 0.45s ease-in-out 2; transform-origin: 50% 100%; }
 .wippen { animation: wippen 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
 .huepfen { animation: huepfen 0.75s ease-in-out 4; transform-origin: 50% 100%; }
 .aufsteigen { animation: aufsteigen 1.9s ease-out both; }

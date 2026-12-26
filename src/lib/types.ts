@@ -1,9 +1,9 @@
+import type { Fur, Outfit } from '../content/wardrobe'
 import type { Day } from './days'
 
 export type Slot = 1 | 2 | 3
-export type Mascot = 'pfirsich' | 'birne'
 
-export type Member = { user_id: string; name: string; mascot: Mascot }
+export type Member = { user_id: string; name: string; mascot: Fur; outfit: Outfit }
 export type Check = {
   user_id: string
   day: Day
@@ -33,6 +33,7 @@ export type CoupleState = {
   swaps: Swap[]
   joint_days: Day[]
   songs: Song[]
+  styles: { id: string; name: string; outfit: Outfit }[]
   playlist: { spotify_id: string; created_by: string } | null
 }
 

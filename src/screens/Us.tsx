@@ -4,14 +4,14 @@ import { useCouple, useToday } from '../lib/context'
 import { addDays, formatDay, mondayOf } from '../lib/days'
 import { streakOn } from '../lib/streak'
 import { rpc } from '../lib/supabase'
-import { Mascot } from '../ui/Mascot'
+import { PetCat } from '../ui/Cat'
 import { Problem } from './Login'
 
 /** Reiter innerhalb von "Wir", damit unten höchstens fünf Bereiche stehen. */
 export function UsTabs() {
   return (
     <nav aria-label="Wir" className="mb-5 flex gap-1 rounded-full bg-sunk p-1">
-      {[['/wir', 'Zu zweit'], ['/wir/lieder', 'Lieder']].map(([to, label]) => (
+      {[['/wir', 'Zu zweit'], ['/wir/lieder', 'Lieder'], ['/wir/outfits', 'Outfits']].map(([to, label]) => (
         <NavLink key={to} to={to} end className={({ isActive }) =>
           `flex min-h-11 flex-1 items-center justify-center rounded-full font-extrabold ${isActive ? 'bg-card' : 'text-soft'}`}>
           {label}
@@ -40,9 +40,9 @@ function Together() {
   const days = Array.from({ length: 14 }, (_, i) => addDays(mondayOf(today), i - 7))
   return (
     <>
-      <div className="mt-4 flex items-end justify-center">
-        <Mascot kind={me.mascot} mood="froh" className="wippen w-28" />
-        <Mascot kind={partner!.mascot} mood="froh" className="wippen -ml-2 w-28" />
+      <div className="stage mt-4 flex items-end justify-center pt-4 pb-3">
+        <PetCat name={me.name} fur={me.mascot} outfit={me.outfit} mood="froh" className="wippen w-36" />
+        <PetCat name={partner!.name} fur={partner!.mascot} outfit={partner!.outfit} mood="froh" className="wippen -ml-3 w-36" />
       </div>
       <section className="card mt-4">
         <h2 className="text-xl">

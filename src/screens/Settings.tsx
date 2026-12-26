@@ -71,8 +71,7 @@ export function Settings() {
       <p role="status" className="font-bold empty:hidden">{info}</p>
 
       <section className="mt-3">
-        <ProfileForm key={`${me.name}${me.mascot}`} submit="Speichern" initial={me} onSaved={() => setInfo('Gespeichert.')}
-          note={partner ? `Nimmst du die andere Figur, tauscht ihr: ${partner.name} bekommt dann deine.` : undefined} />
+        <ProfileForm key={`${me.name}${me.mascot}`} submit="Speichern" initial={me} onSaved={() => setInfo('Gespeichert.')} />
       </section>
 
       <section className="card mt-8">

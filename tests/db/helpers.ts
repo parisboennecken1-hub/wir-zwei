@@ -25,7 +25,7 @@ export function anonymous() {
 }
 
 let counter = 0
-export async function person(name?: string, mascot = 'birne') {
+export async function person(name?: string, mascot = 'grau') {
   const email = `test-${process.pid}-${Date.now()}-${counter++}@example.com`
   const { data, error } = await admin.auth.admin.generateLink({ type: 'magiclink', email })
   if (error) throw error
@@ -46,7 +46,7 @@ export async function call(client: SupabaseClient, name: string, args = {}): Pro
 }
 
 export async function couple() {
-  const [a, b] = await Promise.all([person('Ana', 'birne'), person('Đorđe', 'birne')])
+  const [a, b] = await Promise.all([person('Ana', 'grau'), person('Đorđe', 'grau')])
   const { code } = await call(a.client, 'create_invite')
   await call(b.client, 'redeem_invite', { p_code: code })
   return { a, b }

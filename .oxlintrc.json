@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "jsx-a11y", "oxc"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "typescript/no-explicit-any": "error",
+    // role="status" ist hier Absicht: <output> gehört zu Formularen.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    // Kennt gültige Werte wie "given-name" nicht.
+    "jsx-a11y/autocomplete-valid": "off",
+    // Die Feier hängt am Gerätespeicher, also an etwas außerhalb von React.
+    "react/set-state-in-effect": "off"
+  },
+  "ignorePatterns": ["dist", "supabase"]
+}

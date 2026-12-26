@@ -1,0 +1,130 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/nunito';
+
+:root {
+  --page: #fbeee9;
+  --card: #fffaf7;
+  --sunk: #f5e0da;
+  --line: #ecd0c9;
+  --ink: #43283f;
+  --soft: #74566d;
+  --accent: #b03a62;
+  --on-accent: #ffffff;
+  --birne: #b7cd76;
+  --birne-tief: #8aa548;
+  --pfirsich: #f7a981;
+  --pfirsich-tief: #e07f59;
+  --hill: #cfdca3;
+  --hill-back: #e3e4bd;
+  --warn: #8f2f1d;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #241829;
+    --card: #32233a;
+    --sunk: #1c1220;
+    --line: #4b3755;
+    --ink: #f9eaf0;
+    --soft: #cbb1c6;
+    --accent: #f6a0ba;
+    --on-accent: #3a1427;
+    --hill: #55633d;
+    --hill-back: #3f4a3b;
+    --warn: #ffb4a1;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --font-sans: 'Nunito Variable', system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-sunk: var(--sunk);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-warn: var(--warn);
+}
+
+@layer base {
+  html {
+    background: var(--page);
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-bottom: 7rem;
+  }
+  body {
+    min-height: 100dvh;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3 {
+    font-weight: 850;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  button, [role='button'], select, summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+  /* unter 16px zoomt das iPhone beim Antippen hinein */
+  input, select, textarea {
+    font-size: max(1rem, 16px);
+  }
+  dialog::backdrop {
+    background: rgb(36 24 41 / 0.55);
+  }
+}
+
+@layer components {
+  .btn, .btn-main, .btn-quiet {
+    @apply inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-center font-extrabold transition-transform active:scale-[0.97] disabled:opacity-60 disabled:active:scale-100;
+  }
+  .btn-main {
+    @apply bg-accent text-on-accent;
+  }
+  .btn-quiet {
+    @apply bg-sunk text-ink;
+  }
+  .field {
+    @apply min-h-13 w-full rounded-2xl border-2 border-line bg-card px-4 py-3 text-ink placeholder:text-soft;
+  }
+  .card {
+    @apply rounded-[1.75rem] bg-card p-5;
+  }
+}
+
+@keyframes wippen {
+  50% { transform: translateY(-3px) rotate(1.5deg); }
+}
+@keyframes huepfen {
+  0%, 100% { transform: translateY(0) scale(1.04, 0.96); }
+  45% { transform: translateY(-14px) scale(0.97, 1.03); }
+}
+@keyframes aufsteigen {
+  from { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  20% { opacity: 1; }
+  to { transform: translate(var(--dx), -11rem) scale(1) rotate(var(--turn)); opacity: 0; }
+}
+.wippen { animation: wippen 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.huepfen { animation: huepfen 0.75s ease-in-out 4; transform-origin: 50% 100%; }
+.aufsteigen { animation: aufsteigen 1.9s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .aufsteigen { display: none; }
+}
